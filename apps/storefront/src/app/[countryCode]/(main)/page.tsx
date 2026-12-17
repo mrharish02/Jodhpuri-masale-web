@@ -18,9 +18,9 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: "Medusa Next.js Starter Template",
+    title: "Jodhpuri Masale | Bring Home the Taste of Jodhpur",
     description:
-      "A performant frontend ecommerce starter template with Next.js 16 and Medusa.",
+      "Explore Jodhpuri Masale's range of chilli, turmeric, coriander and other spices. Bring the rich flavours of Rajasthan to your everyday cooking.",
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {

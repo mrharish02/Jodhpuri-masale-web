@@ -28,21 +28,81 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   return (
     <>
       <div
-        className="content-container  flex flex-col small:flex-row small:items-start py-6 relative"
+        className="
+          content-container
+          relative
+          flex
+          flex-col
+          gap-y-8
+          py-8
+          small:flex-row
+          small:items-start
+          small:gap-x-6
+          medium:gap-x-8
+          large:gap-x-12
+        "
         data-testid="product-container"
       >
-        <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-6">
+        {/* LEFT: Product information */}
+        <div
+          className="
+            flex
+            w-full
+            shrink-0
+            flex-col
+            gap-y-6
+            py-4
+            small:sticky
+            small:top-48
+            small:w-[240px]
+            small:py-0
+            medium:w-[260px]
+            large:w-[280px]
+          "
+        >
           <ProductInfo product={product} />
           <ProductTabs product={product} />
         </div>
-        <div className="block w-full relative">
+
+        {/* CENTER: Product gallery */}
+        <div
+          className="
+            relative
+            block
+            w-full
+            min-w-0
+            small:flex-1
+            small:max-w-[600px]
+            medium:max-w-[620px]
+            large:max-w-[680px]
+          "
+        >
           <VariantImageGallery product={product} />
         </div>
-        <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-12">
+
+        {/* RIGHT: Product actions */}
+        <div
+          className="
+            flex
+            w-full
+            shrink-0
+            flex-col
+            gap-y-8
+            py-4
+            small:sticky
+            small:top-48
+            small:w-[260px]
+            small:py-0
+            medium:w-[280px]
+            large:w-[300px]
+          "
+        >
           <ProductOnboardingCta />
           <ProductActions product={product} region={region} />
         </div>
       </div>
+
+      {/* Related products */}
       <div
         className="content-container my-16 small:my-32"
         data-testid="related-products-container"
