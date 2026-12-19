@@ -274,13 +274,15 @@ export default async function initial_data_seed({
     prices: [price(amount)],
     // Variant thumbnail is the correct weight-specific front image.
     thumbnail: imageUrl(frontImage),
+    manage_inventory: false,
   });
 
   const fixedComboVariant = (title: string, sku: string, amount: number) => ({
     title,
     sku,
-    options: { Pack: "Standard" },
+    options: { Pack: "Combo" },
     prices: [price(amount)],
+    manage_inventory: false,
   });
 
   const channel = [{ id: defaultSalesChannel.id }];
@@ -588,19 +590,19 @@ export default async function initial_data_seed({
     }
   }
 
-  const { data: inventoryItems } = await query.graph({
-    entity: "inventory_item",
-    fields: ["id"],
-  });
-  await createInventoryLevelsWorkflow(container).run({
-    input: {
-      inventory_levels: inventoryItems.map((item) => ({
-        location_id: stockLocation.id,
-        stocked_quantity: 1000,
-        inventory_item_id: item.id,
-      })),
-    },
-  });
+  // const { data: inventoryItems } = await query.graph({
+  //   entity: "inventory_item",
+  //   fields: ["id"],
+  // });
+  // await createInventoryLevelsWorkflow(container).run({
+  //   input: {
+  //     inventory_levels: inventoryItems.map((item) => ({
+  //       location_id: stockLocation.id,
+  //       stocked_quantity: 1000,
+  //       inventory_item_id: item.id,
+  //     })),
+  //   },
+  // });
 
   logger.info("Jodhpuri Masale India seed completed.");
 }

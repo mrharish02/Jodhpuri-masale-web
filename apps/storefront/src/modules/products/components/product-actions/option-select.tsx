@@ -21,7 +21,23 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   "data-testid": dataTestId,
   disabled,
 }) => {
-  const filteredOptions = (option.values ?? []).map((v) => v.value)
+  // const filteredOptions = (option.values ?? []).map((v) => v.value)
+  const filteredOptions = (option.values ?? [])
+  .map((v) => v.value)
+  .sort((a, b) => {
+    const parseWeight = (value: string) => {
+      const match = value.match(/^(\d+(?:\.\d+)?)\s*(g|kg)$/i)
+
+      if (!match) return Number.MAX_SAFE_INTEGER
+
+      const amount = Number(match[1])
+      return match[2].toLowerCase() === "kg"
+        ? amount * 1000
+        : amount
+    }
+
+    return parseWeight(a) - parseWeight(b)
+  })
 
   return (
     <fieldset className="flex flex-col gap-y-3" disabled={disabled}>
