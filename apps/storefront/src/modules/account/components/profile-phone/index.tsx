@@ -1,30 +1,28 @@
 "use client"
 
-import React, { useEffect, useActionState } from "react";
+import React, { useEffect, useActionState } from "react"
 
 import Input from "@modules/common/components/input"
-
 import AccountInfo from "../account-info"
 import { HttpTypes } from "@medusajs/types"
 import { updateCustomer } from "@lib/data/customer"
 
-type MyInformationProps = {
+type ProfilePhoneProps = {
   customer: HttpTypes.StoreCustomer
 }
 
-const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
+const ProfilePhone: React.FC<ProfilePhoneProps> = ({ customer }) => {
   const [successState, setSuccessState] = React.useState(false)
 
   const updateCustomerPhone = async (
     _currentState: Record<string, unknown>,
     formData: FormData
   ) => {
-    const customer = {
-      phone: formData.get("phone") as string,
-    }
+    const phone = formData.get("phone") as string
 
     try {
-      await updateCustomer(customer)
+      await updateCustomer({ phone })
+
       return { success: true, error: null }
     } catch (error) {
       return { success: false, error: String(error) }
@@ -45,23 +43,28 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
   }, [state])
 
   return (
-    <form action={formAction} className="w-full">
+    <form action={formAction} className="w-full overflow-visible">
       <AccountInfo
         label="Phone"
-        currentInfo={`${customer.phone}`}
+        currentInfo={customer.phone || "No phone number added"}
         isSuccess={successState}
-        isError={!!state.error}
-        errorMessage={state.error || undefined}
+        isError={!!state?.error}
         clearState={clearState}
+        errorMessage={state.error || undefined}
         data-testid="account-phone-editor"
       >
         <div className="grid grid-cols-1 gap-y-2">
           <Input
             label="Phone"
             name="phone"
-            type="phone"
-            autoComplete="phone"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
             required
+            pattern="[6-9][0-9]{9}"
+            minLength={10}
+            maxLength={10}
+            title="Enter a valid 10-digit mobile number."
             defaultValue={customer.phone ?? ""}
             data-testid="phone-input"
           />
@@ -71,4 +74,4 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
   )
 }
 
-export default ProfileEmail
+export default ProfilePhone

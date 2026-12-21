@@ -3,7 +3,9 @@ import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useActionState } from "react"
+import GoogleAuthButton from "../google-auth-button"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -30,6 +32,17 @@ const Login = ({ setCurrentView }: Props) => {
           Please verify your email, then sign in.
         </div>
       )}
+      
+      <GoogleAuthButton />
+
+      <div className="w-full flex items-center gap-3 my-6">
+        <div className="h-px flex-1 bg-ui-border-base" />
+        <span className="text-small-regular text-ui-fg-muted">
+          OR
+        </span>
+        <div className="h-px flex-1 bg-ui-border-base" />
+      </div>
+
       <form className="w-full" action={formAction}>
         <div className="flex flex-col w-full gap-y-2">
           <Input
@@ -54,6 +67,14 @@ const Login = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"
         />
+        <div className="flex justify-end mt-1">
+        <LocalizedClientLink
+            href="/forgot-password"
+            className="text-small-regular text-ui-fg-muted hover:text-ui-fg-base underline underline-offset-4 transition-colors"
+          >
+            Forgot password?
+          </LocalizedClientLink>
+        </div>
         <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
           Sign in
         </SubmitButton>

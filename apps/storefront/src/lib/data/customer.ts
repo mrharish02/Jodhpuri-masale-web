@@ -84,13 +84,53 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
   return updateRes
 }
 
+// export async function signup(
+//   _currentState: unknown,
+//   formData: FormData
+// ): Promise<CustomerAuthState> {
+//   const password = formData.get("password") as string
+//   const customerForm = {
+//     email: formData.get("email") as string,
+//     first_name: formData.get("first_name") as string,
+//     last_name: formData.get("last_name") as string,
+//     phone: formData.get("phone") as string,
+//   }
+
+//   try {
+//     await sdk.auth.register("customer", "emailpass", {
+//       email: customerForm.email,
+//       password,
+//     })
+//   } catch (error) {
+//     const fetchError = error as FetchError
+//     // An existing identity (for example, an admin user with the same email) is
+//     // expected and handled: the customer can still log in to link a customer
+//     // record. Any other error is surfaced.
+//     if (
+//       fetchError.statusText !== "Unauthorized" ||
+//       fetchError.message !== "Identity with email already exists"
+//     ) {
+//       return { state: "error", error: String(error) }
+//     }
+//   }
+
+//   // Persist the extra signup fields. The customer record is created during
+//   // login, which is deferred until after email verification when the backend
+//   // requires it.
+//   await setPendingCustomer(customerForm)
+
+//   // Continue by logging in. The login response tells us whether the backend
+//   // requires email verification — we don't need a storefront-side flag.
+//   return completeLogin(customerForm.email, password)
+// }
+
 export async function signup(
   _currentState: unknown,
   formData: FormData
 ): Promise<CustomerAuthState> {
   const password = formData.get("password") as string
   const customerForm = {
-    email: formData.get("email") as string,
+    email: (formData.get("email") as string).trim().toLowerCase(),
     first_name: formData.get("first_name") as string,
     last_name: formData.get("last_name") as string,
     phone: formData.get("phone") as string,
@@ -102,25 +142,30 @@ export async function signup(
       password,
     })
   } catch (error) {
-    const fetchError = error as FetchError
-    // An existing identity (for example, an admin user with the same email) is
-    // expected and handled: the customer can still log in to link a customer
-    // record. Any other error is surfaced.
+    // Signup must never silently turn into login.
+    console.error("Customer signup failed:", error)
+
+    const errorMessage =
+      error instanceof Error ? error.message : ""
+
     if (
-      fetchError.statusText !== "Unauthorized" ||
-      fetchError.message !== "Identity with email already exists"
+      errorMessage.includes("An account already exists with this email")
     ) {
-      return { state: "error", error: String(error) }
+      return {
+        state: "error",
+        error: errorMessage,
+      }
+    }
+
+    return {
+      state: "error",
+      error:
+        "Unable to create account. This email may already be registered. Please log in instead.",
     }
   }
 
-  // Persist the extra signup fields. The customer record is created during
-  // login, which is deferred until after email verification when the backend
-  // requires it.
   await setPendingCustomer(customerForm)
 
-  // Continue by logging in. The login response tells us whether the backend
-  // requires email verification — we don't need a storefront-side flag.
   return completeLogin(customerForm.email, password)
 }
 
@@ -378,4 +423,75 @@ export const updateCustomerAddress = async (
     .catch((err) => {
       return { success: false, error: err.toString() }
     })
+}
+
+
+export async function setCustomerAuthToken(token: string) {
+  await setAuthToken(token)
+
+  const customerCacheTag = await getCacheTag("customers")
+  revalidateTag(customerCacheTag, "max")
+}
+
+export async function requestPasswordReset(email: string) {
+  try {
+    await sdk.auth.resetPassword("customer", "emailpass", {
+      identifier: email,
+    })
+
+    return {
+      success: true,
+    }
+  } catch (error) {
+    console.error("Password reset request failed:", error)
+
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Unable to request password reset",
+    }
+  }
+}
+
+export async function resetCustomerPassword(
+  email: string,
+  token: string,
+  password: string
+) {
+  try {
+    await sdk.auth.updateProvider(
+      "customer",
+      "emailpass",
+      {
+        email,
+        password,
+      },
+      token
+    )
+
+    return { success: true }
+  } catch (error) {
+    console.error("Password reset failed:", error)
+
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Unable to reset password",
+    }
+  }
+}
+
+export const initiateGoogleLogin = async () => {
+  try {
+    const response = await sdk.auth.login("customer", "google", {})
+
+    return response
+  } catch (error) {
+    console.error("Google login initialization failed:", error)
+    throw error
+  }
 }
